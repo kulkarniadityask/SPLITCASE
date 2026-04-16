@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Horizontal Split Case Pump — Design Calculator</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f4f6f9;color:#1a1a1a;padding:20px}
+h1{font-size:22px;font-weight:600;color:#1a1a1a;margin-bottom:4px}
+.subtitle{font-size:13px;color:#666;margin-bottom:20px}
+.section{background:#fff;border:1px solid #dde1e8;border-radius:10px;margin-bottom:14px;overflow:hidden}
+.section-header{padding:9px 16px;background:#f0f2f6;border-bottom:1px solid #dde1e8;font-size:12px;font-weight:600;color:#555;letter-spacing:0.05em;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.field{padding:10px 16px;border-bottom:1px solid #f0f2f6;border-right:1px solid #f0f2f6}
+.field:nth-child(2n){border-right:none}
+.field.full{grid-column:1/-1;border-right:none}
+.field-label{font-size:11px;color:#888;margin-bottom:4px}
+.field input,.field select{width:100%;border:1px solid #cdd1d9;border-radius:6px;padding:6px 10px;font-size:13px;background:#fff;color:#1a1a1a;font-family:Arial,sans-serif}
+.field input:focus{outline:none;border-color:#4a7fcb;box-shadow:0 0 0 2px rgba(74,127,203,0.15)}
+.calc-btn{display:block;width:100%;padding:13px;background:#2563eb;border:none;border-radius:10px;font-size:15px;font-weight:600;color:#fff;cursor:pointer;margin:16px 0;font-family:Arial,sans-serif;letter-spacing:0.02em}
+.calc-btn:hover{background:#1d4ed8}
+.results-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px}
+.metric{background:#f7f9fc;border-radius:8px;padding:10px 12px;border:1px solid #eaedf3}
+.metric .val{font-size:16px;font-weight:600;color:#1a1a1a}
+.metric .lbl{font-size:11px;color:#888;margin-top:3px}
+.safe{color:#0a7c52;font-weight:700;font-size:14px}
+.unsafe{color:#c0392b;font-weight:700;font-size:14px}
+.verdict-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px}
+.verdict-item .vlbl{font-size:11px;color:#888;margin-bottom:4px}
+#results{display:none}
+@media(max-width:600px){
+  .grid,.results-grid,.verdict-grid{grid-template-columns:1fr}
+  .field{border-right:none}
+}
+</style>
+</head>
+<body>
+
+<h1>Horizontal Split Case Pump — Design Calculator</h1>
+<p class="subtitle">Design calculation as per IS/ASME standards — enter all parameters and click Calculate</p>
+
+<!-- INPUT PARAMETERS -->
+<div class="section">
+  <div class="section-header">Input parameters</div>
+  <div class="grid">
+    <div class="field"><div class="field-label">Pump type</div><input id="pumpType" value="SCP 250-250 HA"/></div>
+    <div class="field"><div class="field-label">Capacity Q (m³/hr)</div><input id="Q" type="number" value="560"/></div>
+    <div class="field"><div class="field-label">Head H (m)</div><input id="H" type="number" value="13"/></div>
+    <div class="field"><div class="field-label">Speed N (rpm)</div><input id="N" type="number" value="1480"/></div>
+    <div class="field"><div class="field-label">Max power (kW)</div><input id="Power" type="number" value="100"/></div>
+    <div class="field"><div class="field-label">Number of stages S1</div><input id="S1" type="number" value="1"/></div>
+    <div class="field"><div class="field-label">Number of suctions S2</div><input id="S2" type="number" value="2"/></div>
+  </div>
+</div>
+
+<!-- CASING -->
+<div class="section">
+  <div class="section-header">Casing thickness check — CI IS 210 GR 260</div>
+  <div class="grid">
+    <div class="field"><div class="field-label">Working pressure (bar)</div><input id="Ps_bar" type="number" value="9.5"/></div>
+    <div class="field"><div class="field-label">Shut off head P (m)</div><input id="P_soh" type="number" value="23"/></div>
+    <div class="field"><div class="field-label">Allowable stress Ft (kg/cm²) [Factor of Safety 4, Stress=260 MPa]</div><input id="Ft" type="number" value="560"/></div>
+    <div class="field"><div class="field-label">Volute mean dia Dv (mm)</div><input id="Dv" type="number" value="611"/></div>
+    <div class="field"><div class="field-label">Max allowable suction pressure Ps (kg/cm²)</div><input id="Ps_kgcm2" type="number" value="2"/></div>
+    <div class="field"><div class="field-label">Actual casing thickness (mm)</div><input id="T_actual" type="number" value="12"/></div>
+  </div>
+</div>
+
+<!-- SHAFT & IMPELLER -->
+<div class="section">
+  <div class="section-header">Shaft &amp; impeller geometry</div>
+  <div class="grid">
+    <div class="field"><div class="field-label">Impeller weight Wi (kg)</div><input id="Wi" type="number" value="40"/></div>
+    <div class="field"><div class="field-label">Coupling weight Wc (kg)</div><input id="Wc" type="number" value="35"/></div>
+    <div class="field"><div class="field-label">Length C (cm)</div><input id="LC" type="number" value="46.5"/></div>
+    <div class="field"><div class="field-label">Length L (cm)</div><input id="LL" type="number" value="155"/></div>
+    <div class="field"><div class="field-label">Shaft dia under impeller Dsh (cm)</div><input id="Dsh" type="number" value="17"/></div>
+    <div class="field"><div class="field-label">MOC shaft</div><input id="MOC" value="AISI 410"/></div>
+    <div class="field"><div class="field-label">Both shaft sleeve weight Wss (kg)</div><input id="Wss" type="number" value="6"/></div>
+    <div class="field"><div class="field-label">Distance impeller to NDE bearing Aw (mm)</div><input id="Aw" type="number" value="348"/></div>
+    <div class="field"><div class="field-label">Bearing span Acc (mm)</div><input id="Acc" type="number" value="696"/></div>
+    <div class="field"><div class="field-label">Distance bearing to coupling Ac (mm)</div><input id="Ac" type="number" value="130"/></div>
+  </div>
+</div>
+
+<!-- RADIAL THRUST -->
+<div class="section">
+  <div class="section-header">Radial thrust parameters</div>
+  <div class="grid">
+    <div class="field"><div class="field-label">Radial thrust factor Kr (at 20% capacity)</div><input id="Kr" type="number" step="0.01" value="0.16"/></div>
+    <div class="field"><div class="field-label">Head at 20% capacity Ho (m)</div><input id="Ho" type="number" value="68"/></div>
+    <div class="field"><div class="field-label">Impeller outlet width with shrouds B (mm)</div><input id="B" type="number" value="38"/></div>
+    <div class="field"><div class="field-label">Impeller OD D (mm)</div><input id="D_imp" type="number" value="445"/></div>
+  </div>
+</div>
+
+<!-- AXIAL THRUST -->
+<div class="section">
+  <div class="section-header">Axial thrust parameters</div>
+  <div class="grid">
+    <div class="field"><div class="field-label">Impeller eye dia De (cm)</div><input id="De" type="number" step="0.1" value="16.2"/></div>
+    <div class="field"><div class="field-label">Impeller hub OD Dh (cm)</div><input id="Dh" type="number" step="0.1" value="6.8"/></div>
+    <div class="field"><div class="field-label">Suction pressure Ps (kg/cm²)</div><input id="Ps_ax" type="number" value="0"/></div>
+  </div>
+</div>
+
+<!-- NDE BEARING -->
+<div class="section">
+  <div class="section-header">NDE bearing life — Bearing size 6308</div>
+  <div class="grid">
+    <div class="field"><div class="field-label">Dynamic capacity C (N)</div><input id="C_nde" type="number" value="41000"/></div>
+    <div class="field"><div class="field-label">Static capacity Co (N)</div><input id="Co_nde" type="number" value="24000"/></div>
+    <div class="field"><div class="field-label">Equivalent dynamic load Pe (kg) — from SKF website</div><input id="Pe_nde" type="number" step="0.01" value="269.11"/></div>
+  </div>
+</div>
+
+<!-- DE BEARING -->
+<div class="section">
+  <div class="section-header">DE bearing life — Bearing size 6308</div>
+  <div class="grid">
+    <div class="field"><div class="field-label">Dynamic capacity C (N)</div><input id="C_de" type="number" value="41000"/></div>
+    <div class="field"><div class="field-label">Static capacity Co (N)</div><input id="Co_de" type="number" value="24000"/></div>
+  </div>
+</div>
+
+<!-- SHAFT MATERIAL -->
+<div class="section">
+  <div class="section-header">Shaft diameter under impeller — ASTM 276 GR 410 T</div>
+  <div class="grid">
+    <div class="field"><div class="field-label">Max power (kW)</div><input id="Power2" type="number" value="100"/></div>
+    <div class="field"><div class="field-label">Tensile strength TS (kg/cm²)</div><input id="TS" type="number" value="7036"/></div>
+    <div class="field"><div class="field-label">Yield strength YS (kg/cm²)</div><input id="YS" type="number" value="5608"/></div>
+  </div>
+</div>
+
+<!-- CASING BOLT -->
+<div class="section">
+  <div class="section-header">Casing bolt design — horizontal joint</div>
+  <div class="grid">
+    <div class="field"><div class="field-label">Pressure area Ap (cm²)</div><input id="Ap" type="number" step="0.01" value="2458.27"/></div>
+    <div class="field"><div class="field-label">Number of bolts Nb</div><input id="Nb" type="number" value="26"/></div>
+    <div class="field"><div class="field-label">Bolt size (mm)</div><input id="BoltSize" type="number" value="20"/></div>
+    <div class="field"><div class="field-label">Pitch of bolt (mm)</div><input id="BoltPitch" type="number" step="0.1" value="2.5"/></div>
+    <div class="field full"><div class="field-label">Bolt material</div><input id="BoltMat" value="SS 304 CL 70 GR A2"/></div>
+    <div class="field"><div class="field-label">Ultimate tensile strength UTSb (kg/cm²)</div><input id="UTSb" type="number" value="4500"/></div>
+  </div>
+</div>
+
+<!-- DEFLECTION -->
+<div class="section">
+  <div class="section-header">Shaft deflection — wear ring clearance</div>
+  <div class="grid">
+    <div class="field"><div class="field-label">Radial clearance at wear ring (mm)</div><input id="WearClear" type="number" step="0.001" value="0.945"/></div>
+    <div class="field"><div class="field-label">Modulus of elasticity E (kg/cm²)</div><input id="E_mod" type="number" value="2000000"/></div>
+    <div class="field"><div class="field-label">Specific weight (kg/cm³)</div><input id="SpWt" type="number" step="0.0001" value="0.0078"/></div>
+  </div>
+</div>
+
+<button class="calc-btn" onclick="calculate()">Calculate All Outputs</button>
+
+<!-- RESULTS -->
+<div id="results">
+
+  <div class="section">
+    <div class="section-header">Output — Casing thickness</div>
+    <div class="results-grid" id="casing-out"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">Output — Specific speed</div>
+    <div class="results-grid" id="ns-out"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">Output — Shaft UDL weight</div>
+    <div class="results-grid" id="udl-out"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">Output — Radial thrust</div>
+    <div class="results-grid" id="radial-out"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">Output — Axial thrust</div>
+    <div class="results-grid" id="axial-out"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">Output — Bearing reactions &amp; life</div>
+    <div class="results-grid" id="bearing-out"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">Output — Shaft diameter under impeller (ASTM 276 GR 410 T)</div>
+    <div class="results-grid" id="shaft-imp-out"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">Output — Shaft diameter at coupling end</div>
+    <div class="results-grid" id="shaft-coup-out"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">Output — Shaft deflection at wear rings</div>
+    <div class="results-grid" id="deflection-out"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">Design verdict — all checks</div>
+    <div class="verdict-grid" id="verdict-out"></div>
+  </div>
+
+</div>
+
+<script>
+function v(id){ return parseFloat(document.getElementById(id).value)||0; }
+function s(id){ return document.getElementById(id).value; }
+const PI = Math.PI;
+
+function card(val, lbl, cls){
+  return `<div class="metric"><div class="val ${cls||''}">${val}</div><div class="lbl">${lbl}</div></div>`;
+}
+function verdictItem(lbl, val, ok){
+  return `<div class="verdict-item"><div class="vlbl">${lbl}</div><span class="${ok?'safe':'unsafe'}">${val}</span></div>`;
+}
+
+function calculate(){
+  // Inputs
+  const Q=v('Q'), H=v('H'), N=v('N'), Power=v('Power'), S1=v('S1'), S2=v('S2');
+  const Ps_bar=v('Ps_bar'), Ft=v('Ft'), Dv=v('Dv'), Ps_kgcm2=v('Ps_kgcm2'), T_actual=v('T_actual');
+  const Wi=v('Wi'), Wc=v('Wc'), LC=v('LC'), LL=v('LL'), Dsh=v('Dsh');
+  const Wss=v('Wss'), Aw=v('Aw'), Acc=v('Acc'), Ac=v('Ac');
+  const Kr=v('Kr'), Ho=v('Ho'), B=v('B'), D_imp=v('D_imp');
+  const De=v('De'), Dh=v('Dh'), Ps_ax=v('Ps_ax');
+  const C_nde=v('C_nde'), Pe_nde=v('Pe_nde'), C_de=v('C_de');
+  const TS=v('TS'), YS=v('YS');
+  const Ap=v('Ap'), Nb=v('Nb'), UTSb=v('UTSb');
+  const WearClear=v('WearClear'), E_mod=v('E_mod'), SpWt=v('SpWt');
+
+  // ---- CASING ----
+  const P_casing = 1.5 * Ps_bar;
+  const T_calc = (P_casing * Dv) / (2 * Ft) + 3;
+  const casingOK = T_actual >= T_calc;
+
+  // ---- SPECIFIC SPEED ----
+  const Ns = (N * Math.pow(Q / S2, 0.5)) / Math.pow(H / S1, 0.75);
+
+  // ---- SHAFT UDL ----
+  const Ws = (PI / 4) * Math.pow(Dsh, 2) * LL * SpWt;
+
+  // ---- RADIAL THRUST ----
+  const TR = Kr * Ho * B * D_imp / 100;
+
+  // ---- AXIAL THRUST ----
+  const Pd = Ho / 10;
+  const TA = Math.abs(0.1 * PI * (De*De - Dh*Dh) * (Pd - Ps_ax));
+  const W_total_radial = Wi + Ws + Wss + TR;
+
+  // ---- BEARING REACTIONS ----
+  const W_all = Wi + Ws + Wss + Wc;
+  const RB = (W_all * Aw + Wc * (Acc + Ac)) / Acc;
+  const RA = W_all + Wc - RB;
+  const Fr_nde = RA;
+  const Fr_de  = RB;
+
+  // ---- BEARING LIFE ----
+  const Fr_nde_N = Fr_nde * 9.81;
+  const Fr_de_N  = Fr_de  * 9.81;
+  const L10_nde = Math.pow(C_nde / Fr_nde_N, 3) * 1000000 / (N * 60);
+  const L10_de  = Math.pow(C_de  / Fr_de_N,  3) * 1000000 / (N * 60);
+
+  // ---- SHAFT UNDER IMPELLER ----
+  const ATS = 0.18 * TS;
+  const AYS = 0.30 * YS;
+  const Fs = Math.min(ATS, AYS);
+  const BM = RA * (Aw / 10);
+  const T_torque = (Power * 4500) / (2 * PI * N);
+  const Te = Math.sqrt(BM*BM + 1.5*T_torque*T_torque);
+  const ds_cm = Math.pow((16 * Te) / (PI * Fs), 1/3);
+  const ds_mm = ds_cm * 10;
+  const ds_actual = 30;
+
+  // ---- SHAFT AT COUPLING ----
+  const T_coup = (Power * 4500) / (2 * PI * N);
+  const Dc_cm = Math.pow((16 * T_coup) / (PI * Fs), 1/3);
+  const Dc_mm = Dc_cm * 10;
+
+  // ---- SHAFT DEFLECTION ----
+  const IL = (PI / 64) * Math.pow(Dsh, 4);
+  const EI = E_mod * IL;
+  const Xa = LL / 2;
+
+  // a. Central load only
+  const delta1 = (Wi * Math.pow(Xa, 3)) / (48 * EI) * 10;
+
+  // b. Coupling overhang
+  const Xa_c = LL/2 + LC;
+  const Xb_c = LL/2 - LC;
+  const delta2a = -(Wc * LC * Xa_c * (2*LL - Xa_c)) / (6 * EI * LL) * 10;
+  const delta2b = -(Wc * LC * Xb_c * (2*LL - Xb_c)) / (6 * EI * LL) * 10;
+
+  // c. UDL
+  const delta3 = (5 / 384) * (Ws / LL) * Math.pow(LL, 4) / EI * 10;
+
+  const dA = delta1 + delta2a + delta3;
+  const dB = delta1 + delta2b + delta3;
+  const deflA_mm = Math.abs(dA) * 10;
+  const deflB_mm = Math.abs(dB) * 10;
+
+  const deflOK_A = WearClear > deflA_mm;
+  const deflOK_B = WearClear > deflB_mm;
+
+  // ---- RENDER ----
+  document.getElementById('results').style.display = 'block';
+
+  document.getElementById('casing-out').innerHTML =
+    card(P_casing.toFixed(2)+' kg/cm²', 'Total hyd. pressure P = 1.5×P') +
+    card(T_calc.toFixed(2)+' mm', 'Required casing thickness T = (P×Dv)/(2×Ft)+3') +
+    card(T_actual+' mm', 'Actual casing thickness') +
+    card(casingOK ? 'Design is safe' : 'Check required', 'Casing verdict', casingOK?'safe':'unsafe');
+
+  document.getElementById('ns-out').innerHTML =
+    card(Ns.toFixed(2), 'Specific speed Ns (metric) = Nb×√(Qb/S2)^0.5 / (Hb/S1)^0.75') +
+    card(Q+' m³/hr', 'Discharge at BEP Qb') +
+    card(H+' m', 'Head at BEP Hb') +
+    card(N+' rpm', 'Speed at BEP Nb');
+
+  document.getElementById('udl-out').innerHTML =
+    card(Ws.toFixed(6)+' kg/cm', 'Shaft UDL weight Wl = π/4 × Dsh² × L × Sp.wt') +
+    card(IL.toFixed(2)+' cm⁴', 'Moment of inertia IL = π/64 × Dsh⁴') +
+    card((EI).toExponential(4), 'EI (kg·cm²)');
+
+  document.getElementById('radial-out').innerHTML =
+    card(TR.toFixed(4)+' kg', 'Radial thrust TR at 20% capacity') +
+    card(W_total_radial.toFixed(4)+' kg', 'Total radial load on shaft W = Wi+Ws+Wss+TR') +
+    card(Kr, 'Radial thrust factor Kr') +
+    card(Ho+' m', 'Head at 20% capacity Ho');
+
+  document.getElementById('axial-out').innerHTML =
+    card(Pd.toFixed(2)+' kg/cm²', 'Pressure at 20% cap Pd = Head/10') +
+    card(TA.toFixed(5)+' kg', 'Axial thrust TA = 0.1×π×(De²−Dh²)×(Pd−Ps)') +
+    card(De+' cm', 'Impeller eye dia De') +
+    card(Dh+' cm', 'Impeller hub OD Dh');
+
+  document.getElementById('bearing-out').innerHTML =
+    card(RB.toFixed(4)+' kg', 'Total reaction at B: RB = [W×Aw + Wc×(Acc+Ac)]/Acc') +
+    card(RA.toFixed(4)+' kg', 'Total reaction at A: RA = W+Wc−RB') +
+    card(Fr_nde.toFixed(4)+' kg', 'Radial force on NDE bearing Fr = RA') +
+    card(Fr_de.toFixed(4)+' kg', 'Radial force on DE bearing Fr = RB') +
+    card(L10_nde.toFixed(0)+' hrs', 'NDE bearing life = (C/Pe)³×10⁶/(N×60)') +
+    card(L10_de.toFixed(0)+' hrs', 'DE bearing life = (C/Fr)³×10⁶/(N×60)');
+
+  document.getElementById('shaft-imp-out').innerHTML =
+    card(ATS.toFixed(2)+' kg/cm²', 'ATS = 0.18×TS') +
+    card(AYS.toFixed(2)+' kg/cm²', 'AYS = 0.30×YS') +
+    card(Fs.toFixed(2)+' kg/cm²', 'Allowable stress Fs = min(ATS,AYS)') +
+    card(BM.toFixed(3)+' kg·cm', 'Max bending moment BM = RA×Aw') +
+    card(T_torque.toFixed(3)+' kg·cm', 'Max torque T = Power×4500/(2π×N)') +
+    card(Te.toFixed(3)+' kg·cm', 'Equivalent torque Te = √(BM²+1.5×T²)') +
+    card(ds_cm.toFixed(3)+' cm', 'Shaft dia (calc) ds = (16×Te/π×Fs)^0.333') +
+    card(ds_mm.toFixed(3)+' mm', 'Shaft dia under impeller (mm)') +
+    card(ds_actual+' mm', 'Actual shaft dia adopted (mm)');
+
+  document.getElementById('shaft-coup-out').innerHTML =
+    card(T_coup.toFixed(3)+' kg·cm', 'Max torque T = Power×4500/(2π×N)') +
+    card(Dc_cm.toFixed(6)+' cm', 'Shaft dia coupling end Dc (cm)') +
+    card(Dc_mm.toFixed(6)+' mm', 'Shaft dia coupling end Dc (mm)');
+
+  document.getElementById('deflection-out').innerHTML =
+    card((delta1).toFixed(7)+' cm', 'δ1 — central load: Wl×Xa³/48EI') +
+    card((Math.abs(delta2a)).toFixed(7)+' cm', 'δ2a — coupling overhang at A') +
+    card((Math.abs(delta2b)).toFixed(7)+' cm', 'δ2b — coupling overhang at B') +
+    card(delta3.toFixed(7)+' cm', 'δ3 — UDL: 5/384×Wl×L⁴/EI') +
+    card(deflA_mm.toFixed(4)+' mm', 'δA total deflection wear ring A') +
+    card(deflB_mm.toFixed(4)+' mm', 'δB total deflection wear ring B') +
+    card(WearClear+' mm', 'Radial clearance wear ring') +
+    card(deflOK_A?'Design is safe':'Check required', 'Condition at wear ring A', deflOK_A?'safe':'unsafe') +
+    card(deflOK_B?'Design is safe':'Check required', 'Condition at wear ring B', deflOK_B?'safe':'unsafe');
+
+  document.getElementById('verdict-out').innerHTML =
+    verdictItem('Casing thickness check', casingOK?'Design is safe':'Requires review', casingOK) +
+    verdictItem('Deflection — wear ring A (clearance '+WearClear+' mm > δA '+deflA_mm.toFixed(4)+' mm)', deflOK_A?'Design is safe':'Check required', deflOK_A) +
+    verdictItem('Deflection — wear ring B (clearance '+WearClear+' mm > δB '+deflB_mm.toFixed(4)+' mm)', deflOK_B?'Design is safe':'Check required', deflOK_B) +
+    verdictItem('Overall verdict', (casingOK&&deflOK_A&&deflOK_B)?'All conditions satisfied — Design is safe':'One or more checks failed', casingOK&&deflOK_A&&deflOK_B);
+
+  document.getElementById('results').scrollIntoView({behavior:'smooth', block:'start'});
+}
+</script>
+
+</body>
+</html>
